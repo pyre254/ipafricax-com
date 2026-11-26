@@ -23,3 +23,4 @@
 - Dashboard totals aggregate complete caller-authorized records in PostgreSQL, not the capped payment list, to keep live revenue accurate.
 - Payment failure notifications and audits run on actual database status transitions so retries cannot duplicate owner notices.
 - Daraja callbacks use the app's stable public payment endpoint, never an editor URL or caller-provided origin, to preserve independent reconciliation.
+- Profile and super-admin read regressions execute real migrations under authenticated/anonymous database roles in disposable PostgreSQL, not mocked access predicates, to catch policy widening and MFA regressions.

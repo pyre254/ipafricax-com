@@ -1,3 +1,8 @@
+# Visibility regressions and page loading
+- [x] Add 26 isolated profile/super-admin visibility checks for owner, administrator, reviewer, active-listing viewer, and both deal participants, including denied reads; all 129 database checks and 45 unit tests pass.
+- [x] Retain and run page navigation/direct-refresh regressions for Marketplace and sign-in at 1280px and 375px; both pages return 200 with no page errors.
+- [x] Explain supported publishing; no app-loading failure reproduced here, and Cloudflare export hosting cannot be repaired through this integration; use Lovable Publish.
+
 # Professional account categories
 - [x] Remove Services discovery and submission pages/links, preserving existing listing/payment records.
 - [x] Add professional categories to account creation and editable profiles without changing privileges.
