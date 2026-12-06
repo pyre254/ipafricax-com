@@ -104,6 +104,10 @@ Capabilities:
 
 This project was built with [Lovable](https://lovable.dev).
 
+## Production diagnostics
+
+Use the [deployment diagnostics checklist](docs/deployment-diagnostics.md) after publishing or changing a domain or environment settings. It covers Marketplace and sign-in deep links, authentication redirects, required production settings, and safe troubleshooting.
+
 ## Build with Lovable
 
 Continue developing this project in the [Lovable editor](https://lovable.dev/projects/8f590ec6-ec53-426f-ab9a-9f918307fde0).

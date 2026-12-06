@@ -1,3 +1,6 @@
+# Deployment diagnostics
+- [x] Add a linked production checklist covering Marketplace/sign-in direct loads, refreshes, authentication continuations, password recovery, required browser/server settings, and safe troubleshooting; distinguish automated public smoke checks from manual signed-in production checks.
+
 # Visibility regressions and page loading
 - [x] Add 26 isolated profile/super-admin visibility checks for owner, administrator, reviewer, active-listing viewer, and both deal participants, including denied reads; all 129 database checks and 45 unit tests pass.
 - [x] Retain and run page navigation/direct-refresh regressions for Marketplace and sign-in at 1280px and 375px; both pages return 200 with no page errors.
