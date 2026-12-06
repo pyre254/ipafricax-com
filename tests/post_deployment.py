@@ -31,11 +31,13 @@ async def run(args):
                 context.set_default_timeout(30000)
                 page = await context.new_page()
                 signals = []
+                phase = "page checks"
                 page.on("pageerror", lambda _error: signals.append("page exception"))
                 page.on("response", lambda response: signals.append("asset failure")
                         if response.request.resource_type in ("script", "stylesheet") and response.status >= 400 else None)
                 page.on("requestfailed", lambda request: signals.append("asset network failure")
-                        if request.resource_type in ("script", "stylesheet") else None)
+                        if request.resource_type in ("script", "stylesheet")
+                        and request.failure != "net::ERR_ABORTED" else None)
                 # Never follow an unsafe sign-in continuation with test credentials/session.
                 async def restrict_navigation(route):
                     request = route.request
@@ -58,7 +60,9 @@ async def run(args):
                     except Exception:
                         # Browser exception messages may contain tokens/PII; never log them.
                         failures.append(f"{label} ({width}px)")
-                        print(f"FAIL: {label} ({width}px)")
+                        print(f"FAIL: {label} ({width}px); phase: {phase}")
+                        for signal in sorted(set(signals)):
+                            print("Browser signal: " + signal)
                         signals.clear()
                         return False
 
@@ -106,12 +110,16 @@ async def run(args):
 
                 if not args.routes_only:
                     async def login_and_check(next_value, expected):
+                        nonlocal phase
+                        phase = "open sign-in"
                         await page.goto(origin + "/auth?mode=signin" + next_value, wait_until="networkidle")
                         await page.get_by_label("Email", exact=True).fill(os.environ["APP_TEST_EMAIL"])
                         await page.get_by_label("Password", exact=True).fill(os.environ["APP_TEST_PASSWORD"])
                         await page.get_by_role("button", name="Sign in", exact=True).click()
+                        phase = "authentication redirect"
                         await page.wait_for_url(origin + expected)
                         await page.get_by_role("button", name="Account menu", exact=True).wait_for()
+                        phase = "profile readback"
                         if expected == "/profile":
                             await page.get_by_label("Full name", exact=True).wait_for()
                             if not await page.get_by_label("Full name", exact=True).input_value():
@@ -124,12 +132,16 @@ async def run(args):
                             if not await page.get_by_label("Full name", exact=True).input_value():
                                 raise AssertionError("Test account profile did not read back")
                             await page.goto(origin + expected, wait_until="networkidle")
+                        phase = "session refresh"
                         await page.reload(wait_until="networkidle")
                         if page.url != origin + expected:
                             raise AssertionError("Session did not survive refresh")
+                        phase = "sign-out"
                         await page.get_by_role("button", name="Account menu", exact=True).click()
                         await page.get_by_role("menuitem", name="Sign out", exact=True).click()
                         await page.wait_for_url(origin + "/")
+                        await page.wait_for_load_state("networkidle")
+                        phase = "signed-out access denial"
                         await signed_out_redirect("/dashboard")
 
                     for continuation, expected, label in (
