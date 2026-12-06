@@ -1,4 +1,6 @@
 # Deployment diagnostics
+- [x] Add automated post-deployment browser checks, release-bound names-only environment-inventory validation, validator regressions, and a production GitHub workflow without changing app permissions or exposing secrets.
+- [ ] Run the full suite on production: requires the published origin, trusted host-exported deployment inventory, and dedicated confirmed ordinary test-account credentials in the production CI environment.
 - [x] Add a linked production checklist covering Marketplace/sign-in direct loads, refreshes, authentication continuations, password recovery, required browser/server settings, and safe troubleshooting; distinguish automated public smoke checks from manual signed-in production checks.
 
 # Visibility regressions and page loading

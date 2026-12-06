@@ -50,6 +50,47 @@ APP_TEST_URL='https://your-published-origin.example' python3 tests/public_page_n
 
 This checks direct loads, refreshes, headings, sign-in inputs, and home navigation at 1280px and 375px. Any assertion failure means **FAIL**. It does not sign in, validate production secret presence, prove listing visibility, or verify email delivery; complete the next section too. Do not mistake a run with the default localhost URL for production evidence.
 
+## Automated post-deployment suite
+
+`tests/post_deployment.py` adds production-only target validation, both page loads/refreshes, desktop/mobile navigation, signed-out protected-route redirects, real password sign-in, caller profile readback, session refresh, sign-out, professional continuation, ordinary-account Admin denial, and unknown/external continuation rejection. It exits nonzero on failures or missing full-suite prerequisites. It never creates listings, sends recovery emails, changes accounts, or initiates payments; password sign-in/sign-out do create normal authentication audit events.
+
+Full mode also validates **environment-name evidence from the actual deployment system**, not this machine's `.env`. Required evidence is bound to the exact tested origin and expected release ID. It contains only the four required names above, separated into `build` and `runtime`; never include values or additional secrets:
+
+```json
+{
+  "origin": "https://your-published-origin.example",
+  "deployment_id": "your-deployed-commit-sha-or-release-id",
+  "build": ["VITE_SUPABASE_URL", "VITE_SUPABASE_PUBLISHABLE_KEY"],
+  "runtime": ["SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY"]
+}
+```
+
+Have your trusted deployment job export this inventory from its actual build configuration and the hosting system's deployed runtime bindings/secret-name inventory after a successful release. Do not hand-copy a complete example as evidence or infer runtime settings from CI variable presence. The suite rejects missing names, wrong origins, stale release IDs, and maps containing values. A browser cannot inspect hidden production variables; live Marketplace/sign-in checks additionally establish that the deployed connections work, but inventory accuracy depends on the trusted exporter. No public environment-inspection endpoint is added.
+
+Supply these runner variables securely:
+
+- `APP_TEST_URL`: actual published HTTPS origin (mandatory; no localhost or editor-preview default).
+- `PRODUCTION_ENV_INVENTORY`: the names-only JSON evidence exported for that deployment.
+- `PRODUCTION_DEPLOYMENT_ID`: expected deployed commit SHA or release ID.
+- `APP_TEST_EMAIL`, `APP_TEST_PASSWORD`: a dedicated confirmed ordinary account with a populated full name, no administrator/reviewer privileges or authenticator requirement; keep both in CI secrets. Do not use your personal administrator account.
+
+```sh
+python3 tests/post_deployment.py
+```
+
+The GitHub workflow `.github/workflows/post-deployment.yml` runs manually or on a successful GitHub deployment-status event for environment `production`. Configure a protected GitHub environment named `production`: its variables hold the origin, latest deployment inventory, and expected deployment ID; its secrets hold the dedicated test credentials. For deployment events the expected ID is the event's deployed commit SHA, so the inventory exporter must use that SHA. Protect who can edit that environment and restrict deployment branches. It uses the configured origin rather than accepting an event-supplied destination for credentials.
+
+Lovable Publish does not automatically emit that GitHub event or export an environment inventory. Run the workflow manually after publishing, or integrate the runner with a trusted deployment pipeline that exports the evidence and emits the event. Until actual hosting inventory access is available, full environment verification remains blocked rather than falsely passing based on local settings.
+
+For a read-only partial production run, use `python3 tests/post_deployment.py --routes-only`. It explicitly reports that inventory/password sign-in are **not checked** and is not full release sign-off. For local development validation only:
+
+```sh
+APP_TEST_URL='http://localhost:8080' python3 tests/post_deployment.py --routes-only --allow-local
+python3 -m unittest discover -s tests -p 'test_deployment_config.py'
+```
+
+Logs use fixed check labels; raw browser errors, account contents, credentials, and tokens are never printed. Optional `--screenshots /tmp/browser/post-deployment` captures only signed-out Marketplace/sign-in pages. Authentication screenshots, traces, and session artifacts are intentionally not saved. Email recovery delivery and administrator MFA enrollment remain manual checks below.
+
 ## 4. Authentication redirects and session checks
 
 Use a dedicated test account; do not paste passwords, session cookies, or recovery links into logs or tickets.

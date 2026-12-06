@@ -24,3 +24,4 @@
 - Payment failure notifications and audits run on actual database status transitions so retries cannot duplicate owner notices.
 - Daraja callbacks use the app's stable public payment endpoint, never an editor URL or caller-provided origin, to preserve independent reconciliation.
 - Profile and super-admin read regressions execute real migrations under authenticated/anonymous database roles in disposable PostgreSQL, not mocked access predicates, to catch policy widening and MFA regressions.
+- Post-deployment tests require an explicit trusted production origin and release-bound host-exported environment-name inventory; local/CI variable presence cannot prove deployed runtime settings, and test credentials/errors must never be logged.
