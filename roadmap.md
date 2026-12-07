@@ -1,6 +1,9 @@
 # Deployment diagnostics
 - [x] Add automated post-deployment browser checks, release-bound names-only environment-inventory validation, validator regressions, and a production GitHub workflow without changing app permissions or exposing secrets; all 22 local browser checks (including real temporary-account password sign-in) and 6 inventory tests pass. Local inventory is synthetic, not production evidence.
-- [ ] Run the full suite on production: requires the published origin, trusted host-exported deployment inventory, and dedicated confirmed ordinary test-account credentials in the production CI environment.
+- [x] Configure the GitHub production workflow for https://ipafricax.com, manual release-ID input, names-only deployment inventory, and TEST_USER_EMAIL / TEST_USER_PASSWORD GitHub secrets; the production origin returns HTTP 200.
+- [x] Run the public routes-only suite against production: sign-in direct loads/refreshes and signed-out redirects pass at desktop/mobile sizes; Marketplace direct loads and navigation fail with HTTP 500.
+- [ ] Run the full suite on production: requires trusted host-exported deployment inventory and the dedicated confirmed ordinary test-account credentials in the protected GitHub production environment (the owner confirmed these secrets are not added yet).
+- [ ] Resolve the production Marketplace HTTP 500: requires the deployed release's runtime inventory/logs to distinguish missing server settings from a backend read failure; do not weaken public-read permissions.
 - [x] Add a linked production checklist covering Marketplace/sign-in direct loads, refreshes, authentication continuations, password recovery, required browser/server settings, and safe troubleshooting; distinguish automated public smoke checks from manual signed-in production checks.
 
 # Visibility regressions and page loading

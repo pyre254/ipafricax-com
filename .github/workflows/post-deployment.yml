@@ -2,6 +2,11 @@ name: Production post-deployment checks
 
 on:
   workflow_dispatch:
+    inputs:
+      deployment_id:
+        description: Deployed commit SHA or release ID to verify
+        required: true
+        type: string
   deployment_status:
 
 permissions:
@@ -33,10 +38,11 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_deployment_config.py'
       - name: Verify published production deployment
         env:
-          # Trusted configured origin, never the event's caller-provided URL.
-          APP_TEST_URL: ${{ vars.APP_TEST_URL }}
+          # Fixed production origin; never use an event-supplied credential destination.
+          APP_TEST_URL: https://ipafricax.com
           PRODUCTION_ENV_INVENTORY: ${{ vars.PRODUCTION_ENV_INVENTORY }}
-          PRODUCTION_DEPLOYMENT_ID: ${{ github.event.deployment.sha || vars.PRODUCTION_DEPLOYMENT_ID }}
-          APP_TEST_EMAIL: ${{ secrets.APP_TEST_EMAIL }}
-          APP_TEST_PASSWORD: ${{ secrets.APP_TEST_PASSWORD }}
+          PRODUCTION_DEPLOYMENT_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.deployment_id || github.event.deployment.sha }}
+          # GitHub masks these encrypted secrets; the runner logs fixed labels only.
+          APP_TEST_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
+          APP_TEST_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
         run: python tests/post_deployment.py

@@ -58,7 +58,7 @@ Full mode also validates **environment-name evidence from the actual deployment 
 
 ```json
 {
-  "origin": "https://your-published-origin.example",
+  "origin": "https://ipafricax.com",
   "deployment_id": "your-deployed-commit-sha-or-release-id",
   "build": ["VITE_SUPABASE_URL", "VITE_SUPABASE_PUBLISHABLE_KEY"],
   "runtime": ["SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY"]
@@ -78,7 +78,17 @@ Supply these runner variables securely:
 python3 tests/post_deployment.py
 ```
 
-The GitHub workflow `.github/workflows/post-deployment.yml` runs manually or on a successful GitHub deployment-status event for environment `production`. Configure a protected GitHub environment named `production`: its variables hold the origin, latest deployment inventory, and expected deployment ID; its secrets hold the dedicated test credentials. For deployment events the expected ID is the event's deployed commit SHA, so the inventory exporter must use that SHA. Protect who can edit that environment and restrict deployment branches. It uses the configured origin rather than accepting an event-supplied destination for credentials.
+The GitHub workflow `.github/workflows/post-deployment.yml` targets **https://ipafricax.com** directly; it never accepts an event-supplied destination for credentials. It runs manually or on a successful GitHub deployment-status event for environment `production`.
+
+Configure a protected GitHub environment named `production` and restrict its deployment branches and editors:
+
+| GitHub setting | Type | Required value |
+| --- | --- | --- |
+| `PRODUCTION_ENV_INVENTORY` | Environment variable | Names-only JSON inventory for `https://ipafricax.com` and the release being checked, using the schema above. Never include variable values. |
+| `TEST_USER_EMAIL` | Environment secret | Email of the dedicated, confirmed ordinary test account. |
+| `TEST_USER_PASSWORD` | Environment secret | Password of that test account. |
+
+The workflow maps the two GitHub secrets to the runner's `APP_TEST_EMAIL` and `APP_TEST_PASSWORD` inputs without printing them. `APP_TEST_URL` is already fixed to the production origin in the workflow, so no URL variable is required. For a manual run, enter the deployed commit SHA or release ID as the required `deployment_id` input. For deployment events, the expected ID is the event's deployed commit SHA, so the inventory exporter must use that same SHA. The workflow fails before browser checks when inventory or credentials are absent.
 
 Lovable Publish does not automatically emit that GitHub event or export an environment inventory. Run the workflow manually after publishing, or integrate the runner with a trusted deployment pipeline that exports the evidence and emits the event. Until actual hosting inventory access is available, full environment verification remains blocked rather than falsely passing based on local settings.
 
