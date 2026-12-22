@@ -21,8 +21,20 @@ class DeploymentConfigTests(unittest.TestCase):
             with self.subTest(name=name):
                 evidence = self.evidence()
                 evidence[scope].remove(name)
-                with self.assertRaisesRegex(ValueError, "Missing production setting: " + name):
+                with self.assertRaises(ValueError) as error:
                     self.validate(evidence)
+                self.assertIn("Missing production settings:", str(error.exception))
+                self.assertIn(name, str(error.exception))
+
+    def test_all_missing_names_are_reported_together(self):
+        evidence = self.evidence()
+        evidence["runtime"] = []
+        with self.assertRaises(ValueError) as error:
+            self.validate(evidence)
+        message = str(error.exception)
+        self.assertIn("SUPABASE_URL", message)
+        self.assertIn("SUPABASE_PUBLISHABLE_KEY", message)
+        self.assertNotIn("VITE_SUPABASE_URL", message)
 
     def test_stale_or_wrong_host_inventory_cannot_pass(self):
         for key in ("origin", "deployment_id"):

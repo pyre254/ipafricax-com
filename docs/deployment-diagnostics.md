@@ -80,6 +80,16 @@ python3 tests/post_deployment.py
 
 The GitHub workflow `.github/workflows/post-deployment.yml` targets **https://ipafricax.com** directly; it never accepts an event-supplied destination for credentials. It runs manually or on a successful GitHub deployment-status event for environment `production`.
 
+Before any browser or credential check, the workflow runs `tests/check_production_inventory.py`. This compares the required build and runtime names with `PRODUCTION_ENV_INVENTORY` and reports **all** missing required names in one run. It accepts only the fixed schema and allowlisted names, so supplied values, malformed input, unexpected entries, credentials, and error traces are never printed. This step does not require or receive the test-account secrets.
+
+### Marketplace HTTP 500 configuration diagnosis
+
+After this change is published, a Marketplace request with missing server settings writes a private server-log entry such as `Marketplace runtime configuration missing: SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY`. Only the allowlisted missing names appear; environment values and derived value information are never logged. The public page continues to show a generic error, and no public environment-inspection endpoint exists.
+
+If both runtime names are present but the backend read fails, the private log says only `Marketplace read failed after required runtime names were found.` In that case, the HTTP 500 is not explained by missing names: check production connectivity, backend availability, and the intended public-read policy without weakening permissions. The CI inventory check and these private logs are complementary: names in an inventory do not prove values are correct, while a working public read confirms the deployed connection without revealing it.
+
+These diagnostics perform no encryption, digital signatures, or key exchange, so a standalone “quantum-secure” or post-quantum certification would be meaningless. Their security boundary is strict names-only input, fixed log messages, HTTPS, read-only GitHub permissions, and a protected GitHub environment. Transport and platform post-quantum guarantees depend on the hosting and CI providers and are not claimed by this repository.
+
 Configure a protected GitHub environment named `production` and restrict its deployment branches and editors:
 
 | GitHub setting | Type | Required value |

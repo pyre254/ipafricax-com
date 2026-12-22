@@ -3,7 +3,8 @@
 - [x] Configure the GitHub production workflow for https://ipafricax.com, manual release-ID input, names-only deployment inventory, and TEST_USER_EMAIL / TEST_USER_PASSWORD GitHub secrets; the production origin returns HTTP 200.
 - [x] Run the public routes-only suite against production: sign-in direct loads/refreshes and signed-out redirects pass at desktop/mobile sizes; Marketplace direct loads and navigation fail with HTTP 500.
 - [ ] Run the full suite on production: requires trusted host-exported deployment inventory and the dedicated confirmed ordinary test-account credentials in the protected GitHub production environment (the owner confirmed these secrets are not added yet).
-- [ ] Resolve the production Marketplace HTTP 500: requires the deployed release's runtime inventory/logs to distinguish missing server settings from a backend read failure; do not weaken public-read permissions.
+- [x] Add names-only Marketplace runtime diagnostics and a separate GitHub inventory comparison step; report all missing required names without values or raw errors, with regression tests and an explicit no-post-quantum-certification boundary.
+- [ ] Resolve the production Marketplace HTTP 500: publish the sanitized diagnostics, then use the deployed release's runtime inventory/private logs to distinguish missing server settings from a backend read failure; do not weaken public-read permissions.
 - [x] Add a linked production checklist covering Marketplace/sign-in direct loads, refreshes, authentication continuations, password recovery, required browser/server settings, and safe troubleshooting; distinguish automated public smoke checks from manual signed-in production checks.
 
 # Visibility regressions and page loading

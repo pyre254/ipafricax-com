@@ -36,6 +36,12 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Validate inventory validator regressions
         run: python -m unittest discover -s tests -p 'test_deployment_config.py'
+      - name: Compare required environment names with production inventory
+        env:
+          APP_TEST_URL: https://ipafricax.com
+          PRODUCTION_ENV_INVENTORY: ${{ vars.PRODUCTION_ENV_INVENTORY }}
+          PRODUCTION_DEPLOYMENT_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.deployment_id || github.event.deployment.sha }}
+        run: python tests/check_production_inventory.py
       - name: Verify published production deployment
         env:
           # Fixed production origin; never use an event-supplied credential destination.

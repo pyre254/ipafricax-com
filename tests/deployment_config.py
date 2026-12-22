@@ -33,6 +33,8 @@ def check_inventory(raw, origin, deployment_id):
         raise ValueError("Production inventory has an invalid schema")
     if inventory["origin"] != origin or inventory["deployment_id"] != deployment_id:
         raise ValueError("Production inventory does not match the tested origin and release")
+
+    missing = []
     for scope, required in (("build", REQUIRED_BUILD), ("runtime", REQUIRED_RUNTIME)):
         names = inventory[scope]
         if not isinstance(names, list) or any(not isinstance(name, str) for name in names):
@@ -40,7 +42,10 @@ def check_inventory(raw, origin, deployment_id):
         # Reject values/maps and unknown entries, preventing accidental secret dumps.
         if any(name not in required for name in names):
             raise ValueError("Production inventory contains unexpected entries; include required names only")
-        for name in required:
-            if name not in names:
-                raise ValueError("Missing production setting: " + name)
+        if len(set(names)) != len(names):
+            raise ValueError("Production inventory must not contain duplicate variable names")
+        missing.extend(name for name in required if name not in names)
+    if missing:
+        # Report every absent allowlisted name in one run; never include supplied values.
+        raise ValueError("Missing production settings: " + ", ".join(missing))
     return True
