@@ -1,6 +1,6 @@
 import json
 import unittest
-from deployment_config import check_inventory, production_origin
+from deployment_config import check_inventory, production_origin, required_inventory
 
 
 class DeploymentConfigTests(unittest.TestCase):
@@ -14,6 +14,9 @@ class DeploymentConfigTests(unittest.TestCase):
 
     def test_complete_matching_release(self):
         self.assertTrue(self.validate(self.evidence()))
+
+    def test_required_inventory_contains_names_only(self):
+        self.assertEqual(required_inventory("https://exchange.example", "release-123"), self.evidence())
 
     def test_each_required_production_setting_is_mandatory(self):
         for scope, name in [("build", "VITE_SUPABASE_URL"), ("build", "VITE_SUPABASE_PUBLISHABLE_KEY"),

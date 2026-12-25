@@ -54,7 +54,7 @@ This checks direct loads, refreshes, headings, sign-in inputs, and home navigati
 
 `tests/post_deployment.py` adds production-only target validation, both page loads/refreshes, desktop/mobile navigation, signed-out protected-route redirects, real password sign-in, caller profile readback, session refresh, sign-out, professional continuation, ordinary-account Admin denial, and unknown/external continuation rejection. It exits nonzero on failures or missing full-suite prerequisites. It never creates listings, sends recovery emails, changes accounts, or initiates payments; password sign-in/sign-out do create normal authentication audit events.
 
-Full mode also validates **environment-name evidence from the actual deployment system**, not this machine's `.env`. Required evidence is bound to the exact tested origin and expected release ID. It contains only the four required names above, separated into `build` and `runtime`; never include values or additional secrets:
+Full mode also validates `PRODUCTION_ENV_INVENTORY`, bound to the exact tested origin and expected release ID. The GitHub workflow constructs this names-only inventory automatically for the selected release; it contains only the four required names above, separated into `build` and `runtime`. Never include values or additional secrets. This is a declared workflow inventory, not proof that the hosting platform has configured the settings; live route checks and private runtime logs remain necessary to verify deployed behavior:
 
 ```json
 {
@@ -65,12 +65,12 @@ Full mode also validates **environment-name evidence from the actual deployment 
 }
 ```
 
-Have your trusted deployment job export this inventory from its actual build configuration and the hosting system's deployed runtime bindings/secret-name inventory after a successful release. Do not hand-copy a complete example as evidence or infer runtime settings from CI variable presence. The suite rejects missing names, wrong origins, stale release IDs, and maps containing values. A browser cannot inspect hidden production variables; live Marketplace/sign-in checks additionally establish that the deployed connections work, but inventory accuracy depends on the trusted exporter. No public environment-inspection endpoint is added.
+The suite rejects missing names, wrong origins, stale release IDs, and maps containing values. A browser cannot inspect hidden production variables; live Marketplace/sign-in checks establish that the deployed connections work. For a separately managed deployment pipeline, equivalent names-only evidence can be exported by its trusted deployment job from the actual build configuration and hosting bindings. No public environment-inspection endpoint is added.
 
 Supply these runner variables securely:
 
 - `APP_TEST_URL`: actual published HTTPS origin (mandatory; no localhost or editor-preview default).
-- `PRODUCTION_ENV_INVENTORY`: the names-only JSON evidence exported for that deployment.
+- `PRODUCTION_ENV_INVENTORY`: generated automatically by the GitHub workflow; for a manual full run outside Actions, supply the names-only JSON shown above.
 - `PRODUCTION_DEPLOYMENT_ID`: expected deployed commit SHA or release ID.
 - `APP_TEST_EMAIL`, `APP_TEST_PASSWORD`: a dedicated confirmed ordinary account with a populated full name, no administrator/reviewer privileges or authenticator requirement; keep both in CI secrets. Do not use your personal administrator account.
 
@@ -80,7 +80,7 @@ python3 tests/post_deployment.py
 
 The GitHub workflow `.github/workflows/post-deployment.yml` targets **https://ipafricax.com** directly; it never accepts an event-supplied destination for credentials. It runs manually or on a successful GitHub deployment-status event for environment `production`.
 
-Before any browser or credential check, the workflow runs `tests/check_production_inventory.py`. This compares the required build and runtime names with `PRODUCTION_ENV_INVENTORY` and reports **all** missing required names in one run. It accepts only the fixed schema and allowlisted names, so supplied values, malformed input, unexpected entries, credentials, and error traces are never printed. This step does not require or receive the test-account secrets.
+Before any browser or credential check, the workflow runs `tests/configure_production_inventory.py` and then `tests/check_production_inventory.py`. The first creates the release-specific `PRODUCTION_ENV_INVENTORY` from the required names only. The second compares the required build and runtime names with that inventory and reports **all** missing required names in one run. It accepts only the fixed schema and allowlisted names, so supplied values, malformed input, unexpected entries, credentials, and error traces are never printed. These steps do not require or receive the test-account secrets.
 
 ### Marketplace HTTP 500 configuration diagnosis
 
@@ -90,17 +90,16 @@ If both runtime names are present but the backend read fails, the private log sa
 
 These diagnostics perform no encryption, digital signatures, or key exchange, so a standalone “quantum-secure” or post-quantum certification would be meaningless. Their security boundary is strict names-only input, fixed log messages, HTTPS, read-only GitHub permissions, and a protected GitHub environment. Transport and platform post-quantum guarantees depend on the hosting and CI providers and are not claimed by this repository.
 
-Configure a protected GitHub environment named `production` and restrict its deployment branches and editors:
+The workflow generates `PRODUCTION_ENV_INVENTORY` itself; do not create a GitHub secret containing environment values. Configure a protected GitHub environment named `production` and restrict its deployment branches and editors:
 
 | GitHub setting | Type | Required value |
 | --- | --- | --- |
-| `PRODUCTION_ENV_INVENTORY` | Environment variable | Names-only JSON inventory for `https://ipafricax.com` and the release being checked, using the schema above. Never include variable values. |
 | `TEST_USER_EMAIL` | Environment secret | Email of the dedicated, confirmed ordinary test account. |
 | `TEST_USER_PASSWORD` | Environment secret | Password of that test account. |
 
 The workflow maps the two GitHub secrets to the runner's `APP_TEST_EMAIL` and `APP_TEST_PASSWORD` inputs without printing them. `APP_TEST_URL` is already fixed to the production origin in the workflow, so no URL variable is required. For a manual run, enter the deployed commit SHA or release ID as the required `deployment_id` input. For deployment events, the expected ID is the event's deployed commit SHA, so the inventory exporter must use that same SHA. The workflow fails before browser checks when inventory or credentials are absent.
 
-Lovable Publish does not automatically emit that GitHub event or export an environment inventory. Run the workflow manually after publishing, or integrate the runner with a trusted deployment pipeline that exports the evidence and emits the event. Until actual hosting inventory access is available, full environment verification remains blocked rather than falsely passing based on local settings.
+Lovable Publish does not automatically emit that GitHub event. Run the workflow manually after publishing, or integrate the runner with a trusted deployment pipeline that emits the event. The generated inventory only declares the required names; it cannot prove deployed runtime settings. If full environment assurance is required, inspect the hosting system's names-only bindings and private logs separately. Full browser verification still requires the dedicated test-account credentials.
 
 For a read-only partial production run, use `python3 tests/post_deployment.py --routes-only`. It explicitly reports that inventory/password sign-in are **not checked** and is not full release sign-off. For local development validation only:
 

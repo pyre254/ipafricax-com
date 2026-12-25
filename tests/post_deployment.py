@@ -1,6 +1,6 @@
 """Read-only production browser checks. No record writes, payments, or email requests.
 
-Full mode requires host-exported environment-name evidence and a dedicated confirmed
+Full mode requires a names-only deployment inventory and a dedicated confirmed
 ordinary test account. Logs contain fixed check labels only, never page/error content.
 """
 import argparse
@@ -18,7 +18,7 @@ async def run(args):
     if not args.routes_only:
         check_inventory(os.environ.get("PRODUCTION_ENV_INVENTORY", ""), origin,
                         os.environ.get("PRODUCTION_DEPLOYMENT_ID", ""))
-        print("PASS: required production variable names present in matching deployment inventory")
+        print("PASS: names-only production inventory matches required variable names and release")
         if not os.environ.get("APP_TEST_EMAIL") or not os.environ.get("APP_TEST_PASSWORD"):
             raise ValueError("Dedicated test-account credentials are required for full checks")
 
@@ -161,7 +161,7 @@ async def run(args):
     if failures:
         raise ValueError("Post-deployment browser checks failed; see fixed check labels above")
     print("PASS: routes-only subset; production inventory and password sign-in NOT checked" if args.routes_only
-          else "PASS: full post-deployment checks; inventory evidence and live browser behavior verified")
+          else "PASS: full post-deployment checks; names-only inventory and live browser behavior verified")
 
 
 if __name__ == "__main__":

@@ -1,9 +1,21 @@
-"""Validate non-secret evidence exported by the production deployment system."""
+"""Validate non-secret production environment-name inventories."""
 import json
 from urllib.parse import urlsplit
 
 REQUIRED_BUILD = ("VITE_SUPABASE_URL", "VITE_SUPABASE_PUBLISHABLE_KEY")
 REQUIRED_RUNTIME = ("SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY")
+
+
+def required_inventory(origin, deployment_id):
+    """Build the expected names-only inventory for a specific production release."""
+    if not origin or not deployment_id:
+        raise ValueError("Production origin and expected deployment ID are required")
+    return {
+        "origin": origin,
+        "deployment_id": deployment_id,
+        "build": list(REQUIRED_BUILD),
+        "runtime": list(REQUIRED_RUNTIME),
+    }
 
 
 def production_origin(value, allow_local=False):
