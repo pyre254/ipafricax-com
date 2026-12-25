@@ -16,9 +16,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "IP Africa Exchange — Kenya & Africa's IP Commercialization Marketplace" },
-      { name: "description", content: "Trade intellectual property across Kenya and Africa. Buy, sell and license patents, trademarks, designs and copyrights, with support for IP holders who lack capacity to scale and sell." },
+      { name: "description", content: "Buy, sell, license and discover patents, trademarks, designs and copyrights across Kenya and Africa. IP trading and support for holders who lack capacity to scale and sell are coming soon." },
       { property: "og:title", content: "IP Africa Exchange — Kenya & Africa's IP Marketplace" },
-      { property: "og:description", content: "Trade patents, trademarks, designs and copyrights across Africa, with commercialization support for IP holders who lack capacity to scale and sell." },
+      { property: "og:description", content: "Africa's enterprise marketplace for intellectual property. Coming soon: IP trading and commercialization support for rights holders." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -66,33 +66,6 @@ function Landing() {
       <SiteNav />
       <Hero />
       <Logos />
-      <Section id="commercialization" eyebrow="IP Trading & Commercialization" title="We trade intellectual property — and help rights holders bring it to market.">
-        <div className="grid gap-6 lg:grid-cols-2">
-          <Card>
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-emerald text-white shadow-emerald">
-              <Globe2 className="h-5 w-5" />
-            </div>
-            <h3 className="mt-5 text-xl font-semibold text-navy">We trade intellectual property</h3>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              IP Africa Exchange brings patents, trademarks, designs, copyrights and other IP into a marketplace
-              where they can be bought, sold and licensed across Kenya and Africa.
-            </p>
-          </Card>
-          <Card>
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-emerald text-white shadow-emerald">
-              <TrendingUp className="h-5 w-5" />
-            </div>
-            <h3 className="mt-5 text-xl font-semibold text-navy">Support when capacity is limited</h3>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              We assist IP holders who lack the capital, expertise, networks or operational capacity to scale and
-              sell their IP. We help position their assets, reach buyers and licensees, and move toward commercialization.
-            </p>
-            <Link to="/auth" search={{ mode: "signup" }} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
-              Get commercialization support <ArrowRight className="h-4 w-4" />
-            </Link>
-          </Card>
-        </div>
-      </Section>
       <Section id="assets" eyebrow="IP Asset Classes" title="Every form of intellectual property, in one African exchange.">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {ipTypes.map((t) => (
@@ -212,6 +185,27 @@ function Landing() {
         </div>
       </Section>
 
+      <Section id="commercialization" eyebrow="Coming Soon" title="IP trading &amp; support for rights holders">
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Card>
+            <p className="text-xs uppercase tracking-widest font-semibold text-primary">Coming soon</p>
+            <h3 className="mt-4 text-xl font-semibold text-navy">Intellectual property trading</h3>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              We will trade intellectual property, helping rights holders connect with buyers and licensees
+              across Kenya and Africa.
+            </p>
+          </Card>
+          <Card>
+            <p className="text-xs uppercase tracking-widest font-semibold text-primary">Coming soon</p>
+            <h3 className="mt-4 text-xl font-semibold text-navy">Support to scale and sell your IP</h3>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              We will assist IP holders who lack the capacity to scale and sell their IP, helping them
+              explore commercialization opportunities and reach potential partners.
+            </p>
+          </Card>
+        </div>
+      </Section>
+
       <CTA />
       <Footer />
     </div>
@@ -229,11 +223,11 @@ function Hero() {
             Headquartered in Nairobi · serving 54 African markets
           </span>
           <h1 className="mt-6 font-display text-5xl font-semibold leading-[1.05] md:text-6xl lg:text-7xl text-white">
-            Trade <span className="text-gradient-gold">intellectual property</span> across Kenya &amp; Africa.
+            Kenya &amp; Africa's marketplace for <span className="text-gradient-gold">intellectual property</span>.
           </h1>
           <p className="mt-6 max-w-xl text-lg text-white/75 leading-relaxed">
             Buy, sell, license and discover patents, trademarks, designs and copyrights — with verified ownership,
-            escrow-backed deals and AI matchmaking. We assist IP holders who lack the capacity to scale and sell their IP.
+            escrow-backed deals and AI matchmaking. Built like fintech. Governed like legaltech.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link to="/marketplace" className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-emerald hover:opacity-95 transition">
@@ -334,7 +328,7 @@ function CTA() {
               Turn ideas into <span className="text-gradient-gold">income</span>. Turn portfolios into <span className="text-gradient-gold">deals</span>.
             </h2>
             <p className="mt-4 max-w-xl text-white/70">
-              Have IP but lack the capacity to scale or sell it? We help rights holders reach buyers, licensees and commercial partners across Kenya and Africa.
+              Join universities, startups, corporates and inventors monetizing their IP across Kenya and Africa.
             </p>
           </div>
           <div className="flex flex-wrap gap-3 lg:justify-end">
@@ -364,8 +358,8 @@ function Footer() {
             <div>
               <p className="font-display text-base font-semibold text-navy">IP Africa Exchange</p>
               <p className="mt-1 text-sm text-muted-foreground max-w-md">
-                Kenya &amp; Africa's marketplace for trading intellectual property — with commercialization
-                support for rights holders, verified ownership, escrow-backed deals and AI matchmaking.
+                Kenya &amp; Africa's marketplace for intellectual property — verified ownership,
+                escrow-backed deals and AI matchmaking.
               </p>
             </div>
           </div>

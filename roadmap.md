@@ -1,6 +1,6 @@
-# IP trading message and production inventory
-- [x] State clearly that IP Africa Exchange trades intellectual property and assists IP holders who lack capacity to scale and sell their IP; homepage metadata, hero, commercialization section, CTA and footer verified at 1280px and 375px.
-- [x] Configure the GitHub Actions production inventory with required environment-variable names only, without secret values; 8 inventory tests and the workflow-equivalent generation/validation commands pass.
+# Homepage restoration and coming-soon features
+- [x] Restore the previous homepage headline, introduction, account invitation and footer; IP trading and capacity support are clearly labeled coming soon, verified at 1280px and 375px with no horizontal overflow.
+- [x] Keep the names-only GitHub Actions production inventory configuration unchanged.
 
 # Deployment diagnostics
 - [x] Add automated post-deployment browser checks, release-bound names-only environment-inventory validation, validator regressions, and a production GitHub workflow without changing app permissions or exposing secrets; all 22 local browser checks (including real temporary-account password sign-in) and 8 inventory tests pass. Local inventory is synthetic, not production evidence.
